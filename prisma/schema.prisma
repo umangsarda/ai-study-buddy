@@ -1,0 +1,52 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+model Notebook {
+  id        String   @id @default(cuid())
+  title     String
+  userId    String
+  notes     Note[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Note {
+  id         String      @id @default(cuid())
+  title      String
+  content    String
+  notebookId String
+  notebook   Notebook    @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  summary    String?
+  keyPoints  String?
+  flashcards Flashcard[]
+  embedding  Unsupported("vector(1536)")?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([notebookId])
+}
+
+model Flashcard {
+  id           String   @id @default(cuid())
+  question     String
+  answer       String
+  noteId       String
+  note         Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  ease         Float    @default(2.5)
+  interval     Int      @default(0)
+  nextReviewAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([noteId])
+  @@index([nextReviewAt])
+}
